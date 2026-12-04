@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071711">
+<title>WormArena | Survival Challenge</title>
+
+<style>
+/* ===== GLOBAL DESIGN ===== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #071711;
+    --panel: #10271e;
+    --green: #5cff9b;
+    --muted: #a4c5b0;
+    --orange: #ffad43;
+    --red: #ff5364;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background:
+        radial-gradient(circle at top, #194b32, transparent 45%),
+        linear-gradient(135deg, #06130e, #102a1d, #071711);
+    color: #f1fff5;
+    min-height: 100vh;
+    padding: 25px 15px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+/* ===== HEADER ===== */
+
+header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.logo {
+    font-size: 45px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--green);
+    text-shadow: 0 0 20px #35ff8b70;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-top: 8px;
+    letter-spacing: 2px;
+    font-size: 13px;
+}
+
+/* ===== STATISTICS ===== */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    background: linear-gradient(145deg, #193d2c, #10271e);
+    border: 1px solid #356b4b;
+    border-radius: 15px;
+    padding: 17px 10px;
+    text-align: center;
+    box-shadow: 0 5px 20px #0004;
+}
+
+.stat span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.stat strong {
+    display: block;
+    color: var(--green);
+    font-size: 27px;
+    margin-top: 8px;
+}
+
+/* ===== GAME PANEL ===== */
+
+.game-panel {
+    background: var(--panel);
+    border: 1px solid #356b4b;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 15px 40px #0005;
+}
+
+.game-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.game-heading h2 {
+    font-size: 19px;
+    color: var(--green);
+}
+
+.status {
+    font-size: 12px;
+    color: var(--green);
+    background: #245438;
+    padding: 7px 13px;
+    border-radius: 20px;
+}
+
+/* ===== GAME BOARD ===== */
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    width: 100%;
+    aspect-ratio: 20 / 14;
+    background: #092216;
+    border: 3px solid #3c8057;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 25px #32f58120;
+}
+
+.cell {
+    background: #17452e;
+    border: 1px solid #ffffff09;
+    min-width: 0;
+    min-height: 0;
+}
+
+.cell:nth-child(even) {
+    background: #194b32;
+}
+
+.worm {
+    background: linear-gradient(135deg, #ffbf60, #ec8529) !important;
+    border: 1px solid #ffe0a0;
+    border-radius: 30%;
+    box-shadow: 0 0 8px #ffac45;
+}
+
+.head {
+    background: linear-gradient(135deg, #ffff75, #ffcf30) !important;
+    border: 2px solid white;
+    border-radius: 40%;
+    box-shadow: 0 0 13px #ffe34e;
+    z-index: 2;
+}
+
+.food {
+    background: #ff5264 !important;
+    border: 2px solid #ffd2d7;
+    border-radius: 50%;
+    animation: pulse 0.8s infinite alternate;
+}
+
+.wall {
+    background: #a85d32 !important;
+    border: 2px solid #ffc080;
+    border-radius: 3px;
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(.75);
+        box-shadow: 0 0 5px #ff5364;
+    }
+    to {
+        transform: scale(1);
+        box-shadow: 0 0 15px #ff5364;
+    }
+}
+
+/* ===== BUTTONS ===== */
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+button {
+    border: none;
+    padding: 13px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .25s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.15);
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+}
+
+.start-btn {
+    background: var(--green);
+    color: #082015;
+}
+
+.pause-btn {
+    background: #ffb94d;
+    color: #352000;
+}
+
+.restart-btn {
+    background: var(--red);
+    color: white;
+}
+
+/* ===== GAME MESSAGE ===== */
+
+.message {
+    text-align: center;
+    margin-top: 18px;
+    background: #183b29;
+    color: var(--green);
+    padding: 15px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1px solid #356b4b;
+    line-height: 1.5;
+}
+
+/* ===== MOBILE CONTROLS ===== */
+
+.mobile-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 65px);
+    grid-template-rows: repeat(2, 55px);
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.control-btn {
+    background: #24583b;
+    color: white;
+    font-size: 23px;
+    border: 1px solid var(--green);
+    padding: 5px;
+    touch-action: manipulation;
+}
+
+.up { grid-column: 2; }
+.left { grid-column: 1; grid-row: 2; }
+.down { grid-column: 2; grid-row: 2; }
+.right { grid-column: 3; grid-row: 2; }
+
+/* ===== FIFO QUEUE ===== */
+
+.queue-box {
+    margin-top: 22px;
+    background: linear-gradient(145deg, #193d2c, #10271e);
+    border: 1px solid #356b4b;
+    border-radius: 17px;
+    padding: 20px;
+}
+
+.section-title {
+    color: var(--green);
+    font-size: 19px;
+    margin-bottom: 12px;
+}
+
+.queue-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 15px;
+    line-height: 1.7;
+}
+
+.queue-container {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding: 12px 3px;
+    min-height: 65px;
+}
+
+.queue-item {
+    min-width: 72px;
+    text-align: center;
+    background: linear-gradient(135deg, #ffc269, #e88b2e);
+    color: #30200b;
+    border-radius: 9px;
+    padding: 11px 5px;
+    font-size: 11px;
+    font-weight: bold;
+    border: 1px solid #ffe0a5;
+}
+
+.queue-item:first-child {
+    background: #ff6470;
+    color: white;
+}
+
+.queue-item:last-child {
+    background: #62f5a0;
+    color: #082015;
+}
+
+.queue-item small {
+    display: block;
+    margin-top: 5px;
+}
+
+.queue-status {
+    background: #0a1e14;
+    color: #a8efbd;
+    border-radius: 9px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ===== INFORMATION CARDS ===== */
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.info-card {
+    background: #10271e;
+    border: 1px solid #356b4b;
+    border-radius: 15px;
+    padding: 18px;
+    line-height: 1.9;
+}
+
+.info-card h3 {
+    color: var(--green);
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.info-card p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    color: #759b82;
+    font-size: 12px;
+    margin-top: 30px;
+    padding: 15px;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+
+@media(max-width: 600px) {
+    body {
+        padding: 18px 9px;
+    }
+
+    .logo {
+        font-size: 33px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .stat strong {
+        font-size: 22px;
+    }
+
+    .game-panel {
+        padding: 12px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .game-heading h2 {
+        font-size: 15px;
+    }
+
+    button {
+        padding: 12px 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">🐛 WormArena</div>
+    <p class="subtitle">THE ULTIMATE SURVIVAL CHALLENGE</p>
+</header>
+
+<!-- STATISTICS -->
+
+<div class="stats">
+    <div class="stat">
+        <span>🍎 SCORE</span>
+        <strong id="score">0</strong>
+    </div>
+
+    <div class="stat">
+        <span>🐛 LENGTH</span>
+        <strong id="length">4</strong>
+    </div>
+
+    <div class="stat">
+        <span>⏱ TIME</span>
+        <strong id="timer">0s</strong>
+    </div>
+
+    <div class="stat">
+        <span>🏆 BEST</span>
+        <strong id="best">0</strong>
+    </div>
+</div>
+
+<!-- GAME PANEL -->
+
+<div class="game-panel">
+
+    <div class="game-heading">
+        <h2>🎮 Survival Arena</h2>
+        <span class="status" id="gameStatus">READY</span>
+    </div>
+
+    <div id="board" class="board"></div>
+
+    <div class="buttons">
+        <button class="start-btn" id="startBtn">
+            ▶ Start Game
+        </button>
+
+        <button class="pause-btn" id="pauseBtn">
+            ⏸ Pause
+        </button>
+
+        <button class="restart-btn" id="restartBtn">
+            ↻ Restart
+        </button>
+    </div>
+
+    <div class="message" id="message">
+        Press Start Game to begin your survival challenge!
+    </div>
+
+    <!-- MOBILE CONTROLS -->
+
+    <div class="mobile-controls">
+        <button class="control-btn up" data-direction="up">⬆</button>
+        <button class="control-btn left" data-direction="left">⬅</button>
+        <button class="control-btn down" data-direction="down">⬇</button>
+        <button class="control-btn right" data-direction="right">➡</button>
+    </div>
+
+</div>
+
+<!-- FIFO QUEUE -->
+
+<div class="queue-box">
+
+    <h2 class="section-title">
+        📚 FIFO Queue Visualization
+    </h2>
+
+    <p class="queue-description">
+        First In First Out (FIFO) Data Structure
+        <br>
+        FRONT (Oldest Element) → REAR (Newest Element)
+    </p>
+
+    <div class="queue-container" id="queueDisplay"></div>
+
+    <div class="queue-status" id="queueStatus">
+        Queue initialized successfully. Waiting for operations.
+    </div>
+
+</div>
+
+<!-- INFORMATION -->
+
+<div class="info-grid">
+
+    <div class="info-card">
+        <h3>🎮 How to Play</h3>
+        <p>⬆ Move the worm upward.</p>
+        <p>⬇ Move the worm downward.</p>
+        <p>⬅ Move the worm left.</p>
+        <p>➡ Move the worm right.</p>
+        <p>🍎 Collect food to grow.</p>
+        <p>🧱 Walls remove the oldest segment.</p>
+    </div>
+
+    <div class="info-card">
+        <h3>💻 Data Structure Used</h3>
+        <p><b>Queue:</b> FIFO data structure.</p>
+        <p><b>Enqueue:</b> Add a new segment.</p>
+        <p><b>Dequeue:</b> Remove the oldest segment.</p>
+        <p><b>Front:</b> Oldest segment.</p>
+        <p><b>Rear:</b> Newest segment.</p>
+        <p><b>Array:</b> Stores worm positions.</p>
+    </div>
+
+</div>
+
+<footer>
+    WormArena © 2026 | Developed using HTML, CSS & JavaScript
+    <br>
+    A Data Structures and Algorithms Mini Project
+</footer>
+
+</div>
+
+<script>
+
+/* =================================
+   1. GAME CONFIGURATION
+================================= */
+
+const ROWS = 14;
+const COLS = 20;
+
+const board = document.getElementById("board");
+
+const scoreDisplay = document.getElementById("score");
+const lengthDisplay = document.getElementById("length");
+const timerDisplay = document.getElementById("timer");
+const bestDisplay = document.getElementById("best");
+
+const message = document.getElementById("message");
+const gameStatus = document.getElementById("gameStatus");
+
+const queueDisplay = document.getElementById("queueDisplay");
+const queueStatus = document.getElementById("queueStatus");
+
+const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const restartBtn = document.getElementById("restartBtn");
+
+/* =================================
+   2. GAME VARIABLES
+================================= */
+
+let worm = [];
+let food = null;
+let walls = [];
+
+let score = 0;
+let seconds = 0;
+let bestScore = 0;
+
+let direction = {x: 1, y: 0};
+let nextDirection = {x: 1, y: 0};
+
+let gameRunning = false;
+let gameOver = false;
+let paused = false;
+
+let gameInterval = null;
+let timerInterval = null;
+let startTime = 0;
+
+/* =================================
+   3. HIGH SCORE STORAGE
+================================= */
+
+try {
+    bestScore = Number(
+        localStorage.getItem("wormArenaBest")
+    ) || 0;
+} catch(error) {
+    bestScore = 0;
+}
+
+bestDisplay.textContent = bestScore;
+
+/* =================================
+   4. CREATE GAME BOARD
+================================= */
+
+function createBoard() {
+    board.innerHTML = "";
+
+    for(let i = 0; i < ROWS * COLS; i++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        board.appendChild(cell);
+    }
+}
+
+/* =================================
+   5. GET CELL INDEX
+================================= */
+
+function getIndex(position) {
+    return position.y * COLS + position.x;
+}
+
+/* =================================
+   6. QUEUE OPERATIONS
+================================= */
+
+// ENQUEUE: Add element at rear
+
+function enqueue(position) {
+    worm.push({...position});
+
+    queueStatus.textContent =
+        "ENQUEUE: New segment inserted at the REAR of the queue.";
+}
+
+// DEQUEUE: Remove element from front
+
+function dequeue() {
+    const removed = worm.shift();
+
+    if(removed) {
+        queueStatus.textContent =
+            "DEQUEUE: Oldest segment removed from the FRONT of the queue.";
+    }
+
+    return removed;
+}
+
+/* =================================
+   7. CHECK POSITIONS
+================================= */
+
+function isOccupied(position) {
+    return worm.some(part =>
+        part.x === position.x &&
+        part.y === position.y
+    );
+}
+
+function isWall(position) {
+    return walls.some(wall =>
+        wall.x === position.x &&
+        wall.y === position.y
+    );
+}
+
+/* =================================
+   8. GENERATE FOOD
+================================= */
+
+function generateFood() {
+    const empty = [];
+
+    for(let y = 0; y < ROWS; y++) {
+        for(let x = 0; x < COLS; x++) {
+
+            const position = {x, y};
+
+            if(!isOccupied(position) && !isWall(position)) {
+                empty.push(position);
+            }
+        }
+    }
+
+    if(empty.length === 0) {
+        endGame("🏆 Amazing! You filled the entire arena!");
+        return;
+    }
+
+    food = empty[
+        Math.floor(Math.random() * empty.length)
+    ];
+}
+
+/* =================================
+   9. GENERATE WALL
+================================= */
+
+function generateWall() {
+    const empty = [];
+
+    for(let y = 0; y < ROWS; y++) {
+        for(let x = 0; x < COLS; x++) {
+
+            const position = {x, y};
+
+            if(
+                !isOccupied(position) &&
+                !(food && food.x === x && food.y === y) &&
+                !isWall(position)
+            ) {
+                empty.push(position);
+            }
+        }
+    }
+
+    if(empty.length > 0) {
+        const randomIndex =
+            Math.floor(Math.random() * empty.length);
+
+        walls.push(empty[randomIndex]);
+    }
+}
+
+/* =================================
+   10. RENDER GAME
+================================= */
+
+function render() {
+    const cells = board.children;
+
+    for(let i = 0; i < cells.length; i++) {
+        cells[i].className = "cell";
+    }
+
+    walls.forEach(wall => {
+        cells[getIndex(wall)].classList.add("wall");
+    });
+
+    if(food) {
+        cells[getIndex(food)].classList.add("food");
+    }
+
+    worm.forEach((part, index) => {
+        if(index === worm.length - 1) {
+            cells[getIndex(part)].classList.add("head");
+        } else {
+            cells[getIndex(part)].classList.add("worm");
+        }
+    });
+
+    scoreDisplay.textContent = score;
+    lengthDisplay.textContent = worm.length;
+    bestDisplay.textContent = bestScore;
+
+    renderQueue();
+}
+
+/* =================================
+   11. QUEUE VISUALIZATION
+================================= */
+
+function renderQueue() {
+    queueDisplay.innerHTML = "";
+
+    worm.forEach((part, index) => {
+        const item = document.createElement("div");
+
+        item.className = "queue-item";
+
+        let label = "BODY";
+
+        if(index === 0) {
+            label = "FRONT";
+        } else if(index === worm.length - 1) {
+            label = "REAR";
+        }
+
+        item.innerHTML = `
+            ${label}
+            <small>(${part.x}, ${part.y})</small>
+        `;
+
+        queueDisplay.appendChild(item);
+    });
+}
+
+/* =================================
+   12. START GAME
+================================= */
+
+function startGame() {
+    if(gameRunning) return;
+
+    if(gameOver) {
+        resetGame();
+    }
+
+    gameRunning = true;
+    gameOver = false;
+    paused = false;
+
+    startTime = Date.now() - seconds * 1000;
+
+    gameStatus.textContent = "PLAYING";
+    startBtn.textContent = "▶ Running";
+    pauseBtn.textContent = "⏸ Pause";
+
+    message.textContent =
+        "Game Started! Collect the food and survive!";
+
+    gameInterval = setInterval(moveWorm, getSpeed());
+    timerInterval = setInterval(updateTimer, 250);
+}
+
+/* =================================
+   13. GAME SPEED
+================================= */
+
+function getSpeed() {
+    return Math.max(
+        75,
+        180 - Math.floor(score / 30) * 10
+    );
+}
+
+/* =================================
+   14. UPDATE TIMER
+================================= */
+
+function updateTimer() {
+    seconds = Math.floor(
+        (Date.now() - startTime) / 1000
+    );
+
+    timerDisplay.textContent = seconds + "s";
+}
+
+/* =================================
+   15. UPDATE GAME SPEED
+================================= */
+
+function updateSpeed() {
+    if(gameRunning) {
+        clearInterval(gameInterval);
+
+        gameInterval = setInterval(
+            moveWorm,
+            getSpeed()
+        );
+    }
+}
+
+/* =================================
+   16. MOVE WORM
+================================= */
+
+function moveWorm() {
+    direction = {...nextDirection};
+
+    const head = worm[worm.length - 1];
+
+    const newHead = {
+        x: head.x + direction.x,
+        y: head.y + direction.y
+    };
+
+    const outside =
+        newHead.x < 0 ||
+        newHead.x >= COLS ||
+        newHead.y < 0 ||
+        newHead.y >= ROWS;
+
+    const hitWall = isWall(newHead);
+
+    // WALL COLLISION: SHRINK
+
+    if(outside || hitWall) {
+        dequeue();
+
+        if(worm.length === 0) {
+            endGame("Game Over! No segments left.");
+            return;
+        }
+
+        message.textContent =
+            "Wall hit! Oldest segment removed.";
+
+        render();
+        return;
+    }
+
+    const eatingFood =
+        food &&
+        newHead.x === food.x &&
+        newHead.y === food.y;
+
+    // SELF COLLISION
+
+    const bodyToCheck = eatingFood
+        ? worm
+        : worm.slice(1);
+
+    const hitSelf = bodyToCheck.some(part =>
+        part.x === newHead.x &&
+        part.y === newHead.y
+    );
+
+    if(hitSelf) {
+        endGame("Game Over! Self collision.");
+        return;
+    }
+
+    // ADD NEW HEAD
+
+    enqueue(newHead);
+
+    if(eatingFood) {
+        score += 10;
+
+        message.textContent =
+            "🍎 Food collected! Score increased by 10!";
+
+        generateWall();
+        generateFood();
+
+        if(gameOver) return;
+
+        updateSpeed();
+
+    } else {
+        // REMOVE OLDEST SEGMENT
+
+        dequeue();
+    }
+
+    render();
+}
+
+/* =================================
+   17. KEYBOARD CONTROLS
+================================= */
+
+const directions = {
+    arrowup: {x: 0, y: -1},
+    w: {x: 0, y: -1},
+
+    arrowdown: {x: 0, y: 1},
+    s: {x: 0, y: 1},
+
+    arrowleft: {x: -1, y: 0},
+    a: {x: -1, y: 0},
+
+    arrowright: {x: 1, y: 0},
+    d: {x: 1, y: 0}
+};
+
+function changeDirection(newDirection) {
+    if(
+        newDirection.x === -direction.x &&
+        newDirection.y === -direction.y
+    ) {
+        return;
+    }
+
+    nextDirection = newDirection;
+}
+
+document.addEventListener("keydown", function(event) {
+    const key = event.key.toLowerCase();
+
+    if(directions[key]) {
+        event.preventDefault();
+        changeDirection(directions[key]);
+    }
+
+    if(key === " ") {
+        event.preventDefault();
+        togglePause();
+    }
+});
+
+/* =================================
+   18. MOBILE CONTROLS
+================================= */
+
+document.querySelectorAll(".control-btn").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        const controls = {
+            up: {x: 0, y: -1},
+            down: {x: 0, y: 1},
+            left: {x: -1, y: 0},
+            right: {x: 1, y: 0}
+        };
+
+        changeDirection(
+            controls[this.dataset.direction]
+        );
+    });
+
+});
+
+/* =================================
+   19. PAUSE AND RESUME
+================================= */
+
+function togglePause() {
+    if(gameOver) return;
+
+    if(gameRunning) {
+
+        clearInterval(gameInterval);
+        clearInterval(timerInterval);
+
+        gameRunning = false;
+        paused = true;
+
+        gameStatus.textContent = "PAUSED";
+        pauseBtn.textContent = "▶ Resume";
+
+        message.textContent = "Game paused. Take a break!";
+
+    } else {
+
+        if(!paused) {
+            startGame();
+            return;
+        }
+
+        gameRunning = true;
+        paused = false;
+
+        startTime = Date.now() - seconds * 1000;
+
+        gameInterval = setInterval(moveWorm, getSpeed());
+        timerInterval = setInterval(updateTimer, 250);
+
+        gameStatus.textContent = "PLAYING";
+        pauseBtn.textContent = "⏸ Pause";
+
+        message.textContent = "Game resumed! Keep playing!";
+    }
+}
+
+/* =================================
+   20. GAME OVER
+================================= */
+
+function endGame(reason) {
+    clearInterval(gameInterval);
+    clearInterval(timerInterval);
+
+    gameRunning = false;
+    gameOver = true;
+    paused = false;
+
+    gameStatus.textContent = "GAME OVER";
+
+    startBtn.textContent = "▶ Play Again";
+    pauseBtn.textContent = "⏸ Pause";
+
+    if(score > bestScore) {
+        bestScore = score;
+        bestDisplay.textContent = bestScore;
+
+        try {
+            localStorage.setItem(
+                "wormArenaBest",
+                bestScore
+            );
+        } catch(error) {
+            // Storage may be unavailable.
+        }
+
+        reason += " New High Score!";
+    }
+
+    message.textContent =
+        reason + " Survival Time: " + seconds + " seconds.";
+}
+
+/* =================================
+   21. RESET GAME
+================================= */
+
+function resetGame() {
+    clearInterval(gameInterval);
+    clearInterval(timerInterval);
+
+    gameRunning = false;
+    gameOver = false;
+    paused = false;
+
+    worm = [
+        {x: 5, y: 7},
+        {x: 6, y: 7},
+        {x: 7, y: 7},
+        {x: 8, y: 7}
+    ];
+
+    walls = [];
+
+    direction = {x: 1, y: 0};
+    nextDirection = {x: 1, y: 0};
+
+    score = 0;
+    seconds = 0;
+
+    food = null;
+
+    timerDisplay.textContent = "0s";
+
+    startBtn.textContent = "▶ Start Game";
+    pauseBtn.textContent = "⏸ Pause";
+
+    gameStatus.textContent = "READY";
+
+    message.textContent =
+        "Press Start Game to begin your survival challenge!";
+
+    queueStatus.textContent =
+        "Queue initialized successfully. Waiting for operations.";
+
+    generateFood();
+    render();
+}
+
+/* =================================
+   22. BUTTON EVENTS
+================================= */
+
+startBtn.addEventListener("click", startGame);
+pauseBtn.addEventListener("click", togglePause);
+restartBtn.addEventListener("click", resetGame);
+
+/* =================================
+   23. INITIALIZE GAME
+================================= */
+
+createBoard();
+resetGame();
+
+</script>
+
+</body>
+</html>
